@@ -109,7 +109,7 @@ const categories = [
     },
     {
         title: "Generatory CSS",
-        icon: "fa-solid fa-droplet",
+        icon: "fa-solid fa-wand-magic-sparkles",
         iconColor: "text-blue-400",
         links: [
             {
@@ -196,7 +196,7 @@ const categories = [
     },
     {
         title: "Edytory Kodu",
-        icon: "fa-solid fa-terminal",
+        icon: "fa-solid fa-code",
         iconColor: "text-green-400",
         links: [
             {
@@ -340,7 +340,7 @@ const categories = [
     },
     {
         title: "Tools for Developers",
-        icon: "fa-solid fa-tools",
+        icon: "fa-solid fa-screwdriver-wrench",
         iconColor: "text-red-400",
         links: [
             {
@@ -437,7 +437,7 @@ const categories = [
     },
     {
         title: "Generatory i Konwertery",
-        icon: "fa-solid fa-exchange-alt",
+        icon: "fa-solid fa-arrows-rotate",
         iconColor: "text-purple-400",
         links: [
             {
@@ -534,7 +534,7 @@ const categories = [
     },
     {
         title: "Efekty Wizualne",
-        icon: "fa-solid fa-star",
+        icon: "fa-solid fa-layer-group",
         iconColor: "text-pink-400",
         links: [
             {
@@ -678,7 +678,7 @@ const categories = [
     },
     {
         title: "Inne Przydatne",
-        icon: "fa-solid fa-tools",
+        icon: "fa-solid fa-toolbox",
         iconColor: "text-lime-400",
         links: [
             {
@@ -815,7 +815,7 @@ const categories = [
     },
     {
         title: "Inne Svg itp.",
-        icon: "fa-solid fa-paint-brush",
+        icon: "fa-solid fa-bezier-curve",
         iconColor: "text-cyan-400",
         links: [
             {
@@ -892,7 +892,7 @@ const categories = [
     },
     {
         title: "Photoshop",
-        icon: "fa-solid fa-camera",
+        icon: "fa-solid fa-photo-film",
         iconColor: "text-fuchsia-400",
         links: [
             {
@@ -977,7 +977,10 @@ function generateLinks() {
     categories.forEach((category, categoryIndex) => {
         console.log(`Generating category ${categoryIndex + 1}: ${category.title}`);
 
-        // Tworzenie nagłówka kategorii
+        // Tworzenie nagłówka kategorii w kontenerze btn-bg
+        const categoryTitleWrap = document.createElement("div");
+        categoryTitleWrap.className = "btn-bg category-title-wrap";
+
         const categoryTitle = document.createElement("h2");
         const categoryId = category.title.toLowerCase().replace(/\s+/g, "-"); // Tworzenie ID z tytułu
         categoryTitle.id = categoryId; // Ustawienie ID dla kotwicy
@@ -987,8 +990,6 @@ function generateLinks() {
         if (category.icon) {
             const titleIcon = document.createElement("i");
             titleIcon.className = `${category.icon} ${category.iconColor}`;
-            titleIcon.style.marginRight = "0.75rem";
-            titleIcon.style.fontSize = "1.5rem";
             categoryTitle.appendChild(titleIcon);
         }
 
@@ -996,12 +997,20 @@ function generateLinks() {
         const titleText = document.createTextNode(category.title);
         categoryTitle.appendChild(titleText);
 
-        linksContainer.appendChild(categoryTitle);
+        categoryTitleWrap.appendChild(categoryTitle);
+        linksContainer.appendChild(categoryTitleWrap);
 
-        // Dodanie linku do panelu nawigacyjnego
+        // Dodanie linku do panelu nawigacyjnego w kontenerze btn-bg z zewnętrznym wrapperem dla chmurki
+        const navItemWrap = document.createElement("div");
+        navItemWrap.className = "nav-item-wrap";
+        navItemWrap.setAttribute("data-tooltip", `${category.title} (${category.links.length})`);
+
+        const navLinkWrap = document.createElement("div");
+        navLinkWrap.className = "btn-bg nav-item-bg";
+
         const navLink = document.createElement("a");
         navLink.href = `#${categoryId}`;
-        navLink.setAttribute("data-tooltip", category.title);
+        navLink.className = "btn nav-panel-btn";
         navLink.addEventListener("click", (e) => {
             e.preventDefault();
             const targetElement = document.getElementById(categoryId);
@@ -1024,21 +1033,25 @@ function generateLinks() {
             navIcon.className = `${category.icon} nav-icon ${category.iconColor}`;
             navLink.appendChild(navIcon);
         }
-        navPanel.appendChild(navLink);
+        navLinkWrap.appendChild(navLink);
+        navItemWrap.appendChild(navLinkWrap);
+        navPanel.appendChild(navItemWrap);
 
         // Tworzenie kontenera na linki w danej kategorii z układem kolumnowym
         const categoryLinksDiv = document.createElement("div");
-        // Użycie grid dla 3 kolumn na dużych ekranach, 2 na średnich i 1 na małych
-        categoryLinksDiv.className = "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4";
+        categoryLinksDiv.className = "links-grid";
 
         category.links.forEach((link, linkIndex) => {
             console.log(`Generating link ${linkIndex + 1} in category ${category.title}:`, link.text);
+
+            const linkWrap = document.createElement("div");
+            linkWrap.className = "btn-bg link-btn-bg";
 
             const linkElement = document.createElement("a");
             linkElement.href = link.href;
             linkElement.target = "_blank";
             linkElement.rel = "noopener noreferrer";
-            linkElement.className = "link-button";
+            linkElement.className = "btn link-button";
 
             // Naprawa otwierania nowej karty: wymuszenie nowej karty tylko dla zewnętrznych linków
             // (Rozpoznajemy linki zaczynające się od "http" jako zewnętrzne)
@@ -1060,15 +1073,39 @@ function generateLinks() {
                 console.warn(`No category mapping found for icon color: ${link.iconColor} in link:`, link.text);
             }
 
-            // Ustawienie dynamicznego koloru tła przycisku
-            linkElement.style.backgroundColor = link.buttonBgColor;
+            // Dodanie ikony strony (favicon) z fallbackiem na ikonę FontAwesome
+            const iconBox = document.createElement("div");
+            iconBox.className = "link-icon";
 
-            // Dodanie ikony, jeśli jest dostępna
-            if (link.icon) {
-                const iconElement = document.createElement("i");
-                iconElement.className = `${link.icon} text-3xl link-icon ${link.iconColor || ""}`;
-                linkElement.appendChild(iconElement);
+            let hostname = "";
+            try {
+                hostname = new URL(link.href).hostname;
+            } catch (e) {
+                hostname = "";
             }
+
+            if (hostname) {
+                const faviconImg = document.createElement("img");
+                faviconImg.src = `https://www.google.com/s2/favicons?sz=64&domain=${encodeURIComponent(hostname)}`;
+                faviconImg.alt = link.text.trim();
+                faviconImg.loading = "lazy";
+                faviconImg.className = "link-favicon";
+                faviconImg.onerror = () => {
+                    iconBox.innerHTML = "";
+                    if (link.icon) {
+                        const fallbackIcon = document.createElement("i");
+                        fallbackIcon.className = `${link.icon} ${link.iconColor || ""}`;
+                        iconBox.appendChild(fallbackIcon);
+                    }
+                };
+                iconBox.appendChild(faviconImg);
+            } else if (link.icon) {
+                const iconElement = document.createElement("i");
+                iconElement.className = `${link.icon} ${link.iconColor || ""}`;
+                iconBox.appendChild(iconElement);
+            }
+
+            linkElement.appendChild(iconBox);
 
             // Kontener na tekst linku i opis
             const linkContentDiv = document.createElement("div");
@@ -1083,32 +1120,12 @@ function generateLinks() {
                 const linkDescription = document.createElement("p");
                 linkDescription.textContent = link.description;
                 linkDescription.className = "link-description";
-
-                // Ustaw kolor opisu zgodnie z kolorem ikony
-                const iconColorMap = {
-                    'text-orange-400': 'rgba(251, 146, 60, 0.8)',
-                    'text-blue-400': 'rgba(96, 165, 250, 0.8)',
-                    'text-green-400': 'rgba(74, 222, 128, 0.8)',
-                    'text-yellow-400': 'rgba(250, 204, 21, 0.8)',
-                    'text-red-400': 'rgba(248, 113, 113, 0.8)',
-                    'text-purple-400': 'rgba(196, 181, 253, 0.8)',
-                    'text-pink-400': 'rgba(244, 114, 182, 0.8)',
-                    'text-teal-400': 'rgba(45, 212, 191, 0.8)',
-                    'text-lime-400': 'rgba(163, 230, 53, 0.8)',
-                    'text-cyan-400': 'rgba(34, 211, 238, 0.8)',
-                    'text-fuchsia-400': 'rgba(232, 121, 249, 0.8)',
-                    'text-indigo-400': 'rgba(129, 140, 248, 0.8)',
-                    'text-amber-400': 'rgba(251, 191, 36, 0.8)'
-                };
-
-                const descriptionColor = iconColorMap[link.iconColor] || 'rgba(255, 255, 255, 0.7)';
-                linkDescription.style.color = descriptionColor;
-
                 linkContentDiv.appendChild(linkDescription);
             }
 
             linkElement.appendChild(linkContentDiv);
-            categoryLinksDiv.appendChild(linkElement);
+            linkWrap.appendChild(linkElement);
+            categoryLinksDiv.appendChild(linkWrap);
 
             console.log(`Link ${link.text} generated with category:`, linkElement.getAttribute('data-category'));
         });
