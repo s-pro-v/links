@@ -48,7 +48,7 @@
 
 body {
     background-color: #141414;
-    background-image: linear-gradient(rgba(14, 14, 14, 0.72), rgba(14, 14, 14, 0.78)), url("assets/images/bg.jpg");
+    background-image: linear-gradient(rgba(14, 14, 14, 0.72), rgba(14, 14, 14, 0.78)), url("https://raw.githubusercontent.com/s-pro-v/links/refs/heads/main/assets/images/bg.jpg");
     background-size: cover;
     background-position: center;
     background-attachment: fixed;

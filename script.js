@@ -1,16 +1,17 @@
 // Panel ustawień: tła, tekstury (dark/light), motyw i rozmycie karty
 (function () {
+    const BASE_IMG_URL = 'https://raw.githubusercontent.com/s-pro-v/links/refs/heads/main/assets/images/';
     const backgrounds = [
-        { name: 'BG 0', url: 'assets/images/bg.jpg' },
-        { name: 'BG 1', url: 'assets/images/bg1.jpg' },
-        { name: 'BG 2', url: 'assets/images/bg2.jpg' },
-        { name: 'BG 3', url: 'assets/images/bg3.jpg' },
-        { name: 'BG 4', url: 'assets/images/bg4.jpg' },
-        { name: 'BG 5', url: 'assets/images/bg5.jpg' },
-        { name: 'BG 6', url: 'assets/images/bg6.jpg' },
-        { name: 'BG 7', url: 'assets/images/bg7.jpg' },
-        { name: 'BG 16', url: 'assets/images/bg16.png' },
-        { name: 'HUD', url: 'assets/images/panel-hud-bg.jpg' },
+        { name: 'BG 0', url: `${BASE_IMG_URL}bg.jpg` },
+        { name: 'BG 1', url: `${BASE_IMG_URL}bg1.jpg` },
+        { name: 'BG 2', url: `${BASE_IMG_URL}bg2.jpg` },
+        { name: 'BG 3', url: `${BASE_IMG_URL}bg3.jpg` },
+        { name: 'BG 4', url: `${BASE_IMG_URL}bg4.jpg` },
+        { name: 'BG 5', url: `${BASE_IMG_URL}bg5.jpg` },
+        { name: 'BG 6', url: `${BASE_IMG_URL}bg6.jpg` },
+        { name: 'BG 7', url: `${BASE_IMG_URL}bg7.jpg` },
+        { name: 'BG 16', url: `${BASE_IMG_URL}bg16.png` },
+        { name: 'HUD', url: `${BASE_IMG_URL}panel-hud-bg.jpg` },
         { name: 'Brak', url: '' }
     ];
 
